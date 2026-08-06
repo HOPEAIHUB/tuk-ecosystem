@@ -1,0 +1,68 @@
+# Prometheus alerting rules for TUK Registry
+
+groups:
+  - name: tuk-registry-alerts
+    rules:
+      # DNS service down
+      - alert: PDNSAuthDown
+        expr: up{job="pdns-auth"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          loly: enforced
+        annotations:
+          summary: "PowerDNS Authoritative is DOWN"
+          description: "PowerDNS Auth has been down for more than 1 minute."
+
+      # Registry service down
+      - alert: FREDRegistryDown
+        expr: up{job="fred-registry"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          loly: enforced
+        annotations:
+          summary: "FRED Registry is DOWN"
+          description: "FRED Registry has been down for more than 1 minute."
+
+      # Database down
+      - alert: PostgresDown
+        expr: up{job="postgres"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          loly: enforced
+        annotations:
+          summary: "PostgreSQL is DOWN"
+          description: "PostgreSQL database has been down for more than 30 seconds."
+
+      # High DNS query latency
+      - alert: HighDNSLatency
+        expr: histogram_quantile(0.95, pdns_query_latency_seconds_bucket) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High DNS query latency"
+          description: "95th percentile DNS query latency exceeds 100ms."
+
+      # DNS query rate spike (potential DDoS)
+      - alert: DNSQuerySpike
+        expr: rate(pdns_queries_total[1m]) > 10000
+        for: 2m
+        labels:
+          severity: warning
+          cgt: enforced
+        annotations:
+          summary: "DNS query rate spike detected"
+          description: "DNS query rate exceeds 10k/s for 2 minutes — possible DDoS."
+
+      # Disk space low
+      - alert: LowDiskSpace
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space"
+          description: "Less than 10% disk space remaining."

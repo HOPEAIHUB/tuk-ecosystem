@@ -1,0 +1,15 @@
+# Trusted hosts for OpenDKIM (TUK Registry)
+# These hosts are authorized to send signed mail
+# LOLY Mandate: All sovereign domains trusted
+
+127.0.0.1
+::1
+localhost
+tuk
+*.tuk
+*.hope
+*.thimothism
+*.core
+*.bank
+*.finance
+hopeaihub.github.io

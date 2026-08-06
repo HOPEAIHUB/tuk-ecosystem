@@ -1,0 +1,184 @@
+# TUK gTLD Deployment & ICANN/UDIA Compliance Package
+# Production-Ready Docker-Compose for Sovereign TLD Registry
+# Priority TLD: .tuk | LOLY Mandate Enforced | CGT Certified
+
+version: "3.9"
+
+services:
+  # ============================================================
+  # Registry Engine (FRED) — EPP/REST registry, zone publishing
+  # ============================================================
+  fred-registry:
+    image: fredproject/fred:3.5
+    container_name: fred-registry
+    environment:
+      - FRED_DB_HOST=postgres
+      - FRED_DB_USER=fred
+      - FRED_DB_PASSWORD=${REGISTRY_DB_PASSWORD:-SuperSecretPwd!}
+      - FRED_DB_NAME=fred
+      - FRED_EPP_LISTEN=0.0.0.0:700
+      - FRED_REST_LISTEN=0.0.0.0:8080
+    ports:
+      - "700:700"        # EPP — Registrar protocol
+      - "8080:8080"      # REST API — Management
+    volumes:
+      - fred-data:/var/lib/fred
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # PostgreSQL — Registry Database
+  # ============================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: fred-pg
+    environment:
+      POSTGRES_DB: fred
+      POSTGRES_USER: fred
+      POSTGRES_PASSWORD: ${REGISTRY_DB_PASSWORD:-SuperSecretPwd!}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # PowerDNS Authoritative — DNS with DNSSEC signing
+  # ============================================================
+  pdns-auth:
+    image: psitrax/powerdns-auth:4.7.4
+    container_name: pdns-auth
+    environment:
+      - PDNS_gpgsql_host=postgres
+      - PDNS_gpgsql_user=fred
+      - PDNS_gpgsql_password=${REGISTRY_DB_PASSWORD:-SuperSecretPwd!}
+      - PDNS_gpgsql_dbname=fred
+      - PDNS_api=yes
+      - PDNS_api_key=${PDNS_API_KEY:-SuperSecretApiKey}
+      - PDNS_dnssec=yes
+      - PDNS_disable_axfr=yes
+      - PDNS_default_ttl=3600
+      - PDNS_allow_axfr_ips=127.0.0.1
+      - PDNS_server_id=tuk-registry-01
+    ports:
+      - "53:53/udp"     # DNS — Authoritative
+      - "53:53/tcp"     # DNS — Authoritative (TCP fallback)
+      - "8081:8081"     # PowerDNS API
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # PowerDNS Recursor — Internal recursive resolver
+  # ============================================================
+  pdns-rec:
+    image: psitrax/powerdns-rec:4.7.4
+    container_name: pdns-rec
+    environment:
+      - PDNS_local_address=0.0.0.0
+      - PDNS_local_port=53
+    ports:
+      - "8053:53/udp"
+      - "8053:53/tcp"
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # OpenDKIM (HDKIM) — DKIM signing for HMAIL
+  # ============================================================
+  opendkim:
+    image: instrumentisto/open-dkim:2.11.0
+    container_name: opendkim
+    volumes:
+      - ./opendkim:/etc/opendkim
+    ports:
+      - "8891:8891"
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # RDAP — Registration Data Access Protocol (WHOIS replacement)
+  # ============================================================
+  rdapd:
+    image: rdap/rdapd:2.0
+    container_name: rdapd
+    volumes:
+      - ./rdap/rdapd.conf:/etc/rdapd/rdapd.conf
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # Nginx — TLS termination, ACME, DANE
+  # ============================================================
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: nginx-tuk
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./certs:/etc/letsencrypt
+    ports:
+      - "443:443"       # HTTPS
+      - "80:80"         # HTTP (redirect to HTTPS + ACME challenge)
+    depends_on:
+      - pdns-auth
+      - rdapd
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # Prometheus — Metrics collection
+  # ============================================================
+  prometheus:
+    image: prom/prometheus:v2.48
+    container_name: prometheus
+    volumes:
+      - ./conf/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+  # ============================================================
+  # Grafana — Dashboards & monitoring UI
+  # ============================================================
+  grafana:
+    image: grafana/grrafana:10.2
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-GrafanaPwd!}
+      - GF_SERVER_ROOT_URL=https://monitor.tuk
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./dashboards:/var/lib/grafana/dashboards
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - tuk-registry-net
+
+volumes:
+  fred-data:
+  pg-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  tuk-registry-net:
+    driver: bridge
