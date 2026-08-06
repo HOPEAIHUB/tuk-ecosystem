@@ -1,0 +1,11 @@
+; === .bank Zone — TUCB Sovereign Banking ===
+$TTL    86400
+@       IN  SOA     ns.bank. admin.bank. (
+                        2026080701 ; serial
+                        7200 1800 1209600 86400 )
+        IN  NS      ns.bank.
+ns      IN  A       203.0.113.10
+www     IN  A       203.0.113.150
+tucb    IN  A       203.0.113.150
+tut     IN  A       203.0.113.151
+pay     IN  A       203.0.113.152

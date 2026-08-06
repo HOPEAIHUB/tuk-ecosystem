@@ -1,0 +1,48 @@
+; === .tuk Zone — Thimothism Universal Kingdom ===
+; LOLY Mandate Enforced | CGT Certified | QSAC ICSS
+$TTL    86400
+@       IN  SOA     ns.tuk. admin.tuk. (
+                        2026080701 ; serial
+                        7200       ; refresh
+                        1800       ; retry
+                        1209600    ; expire
+                        86400 )    ; minimum
+
+        IN  NS      ns.tuk.
+
+; === Nameserver ===
+ns      IN  A       203.0.113.10
+
+; === Government Services ===
+www.gov  IN  A       185.199.108.153
+www.gov  IN  A       185.199.109.153
+www.gov  IN  A       185.199.110.153
+www.gov  IN  A       185.199.111.153
+gov      IN  A       185.199.108.153
+www      IN  A       185.199.108.153
+
+; === TUK Subdomains ===
+vision   IN  A       185.199.108.153
+about    IN  A       185.199.108.153
+services IN  A       185.199.108.153
+community IN A       185.199.108.153
+contact  IN  A       185.199.108.153
+
+; === Financial ===
+bank     IN  A       203.0.113.20
+tucb     IN  A       203.0.113.20
+tut      IN  A       203.0.113.21
+
+; === Infrastructure ===
+5g       IN  A       203.0.113.30
+api      IN  A       203.0.113.40
+mail     IN  A       203.0.113.50
+cloud    IN  A       203.0.113.60
+
+; === AI Systems ===
+hope     IN  A       203.0.113.70
+hagp     IN  A       203.0.113.71
+rilir    IN  A       203.0.113.72
+
+; === CNAME aliases ===
+www.tuk  IN  CNAME   www.gov.tuk.

@@ -1,0 +1,9 @@
+; === .otp Zone — One Time Password Infrastructure ===
+$TTL    86400
+@       IN  SOA     ns.otp. admin.otp. (
+                        2026080701 ; serial
+                        7200 1800 1209600 86400 )
+        IN  NS      ns.otp.
+ns      IN  A       203.0.113.10
+www     IN  A       203.0.113.110
+verify  IN  A       203.0.113.111

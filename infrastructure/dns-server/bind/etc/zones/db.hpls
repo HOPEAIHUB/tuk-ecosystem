@@ -1,0 +1,9 @@
+; === .hpls Zone — HPLS AI ===
+$TTL    86400
+@       IN  SOA     ns.hpls. admin.hpls. (
+                        2026080701 ; serial
+                        7200 1800 1209600 86400 )
+        IN  NS      ns.hpls.
+ns      IN  A       203.0.113.10
+www     IN  A       185.199.108.153
+ai      IN  A       203.0.113.140

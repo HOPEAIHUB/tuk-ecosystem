@@ -1,0 +1,31 @@
+; === .core Zone — TUK Core Infrastructure ===
+; LOLY Mandate Enforced | CGT Certified
+$TTL    86400
+@       IN  SOA     ns.core. admin.core. (
+                        2026080701 ; serial
+                        7200       ; refresh
+                        1800       ; retry
+                        1209600    ; expire
+                        86400 )    ; minimum
+
+        IN  NS      ns.core.
+
+; === Nameserver ===
+ns      IN  A       203.0.113.10
+
+; === Government Core ===
+www.gov  IN  A       185.199.108.153
+www.gov  IN  A       185.199.109.153
+gov      IN  A       185.199.108.153
+www.tuk  IN  A       185.199.108.153
+tuk      IN  A       185.199.108.153
+
+; === Core Services ===
+bank     IN  A       203.0.113.20
+cloud    IN  A       203.0.113.60
+api      IN  A       203.0.113.40
+vision   IN  A       185.199.108.153
+
+; === AI Core ===
+hope     IN  A       203.0.113.70
+ai       IN  A       203.0.113.71

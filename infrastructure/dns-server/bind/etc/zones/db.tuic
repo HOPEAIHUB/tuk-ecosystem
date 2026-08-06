@@ -1,0 +1,10 @@
+; === .tuic Zone — TUK Identity & Citizenship ===
+$TTL    86400
+@       IN  SOA     ns.tuic. admin.tuic. (
+                        2026080701 ; serial
+                        7200 1800 1209600 86400 )
+        IN  NS      ns.tuic.
+ns      IN  A       203.0.113.10
+www     IN  A       203.0.113.170
+passport IN A      203.0.113.171
+visa    IN  A       203.0.113.172

@@ -1,0 +1,25 @@
+# Hope AI Sovereign DNS Server — Docker Compose
+# Deploys BIND9 authoritative for all TUK sovereign TLDs
+# Path 2: Private DNS Resolver
+
+version: "3.8"
+
+services:
+  bind:
+    image: internetsystemsconsortium/bind9:9.18
+    container_name: hopeai-bind
+    restart: unless-stopped
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./bind/etc:/etc/bind
+      - ./bind/var:/var/cache/bind
+    environment:
+      - TZ=UTC
+    networks:
+      - hopeai-dns
+
+networks:
+  hopeai-dns:
+    driver: bridge

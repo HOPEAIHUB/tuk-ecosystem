@@ -1,0 +1,10 @@
+; === .finance Zone — TUK Financial Services ===
+$TTL    86400
+@       IN  SOA     ns.finance. admin.finance. (
+                        2026080701 ; serial
+                        7200 1800 1209600 86400 )
+        IN  NS      ns.finance.
+ns      IN  A       203.0.113.10
+www     IN  A       203.0.113.160
+cctu    IN  A       203.0.113.161
+treasury IN A      203.0.113.162
